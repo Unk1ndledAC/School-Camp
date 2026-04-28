@@ -1,0 +1,73 @@
+name: 自动爬取高校夏令营/保研通知
+
+on:
+  schedule:
+    # 每天 UTC 00:00 (北京时间 08:00) 和 UTC 10:00 (北京时间 18:00) 各爬一次
+    - cron: "0 0 * * *"
+    - cron: "0 10 * * *"
+  workflow_dispatch:   # 允许手动触发
+    inputs:
+      schools:
+        description: "指定学校代码（空格分隔，留空=全部）"
+        required: false
+        default: ""
+      type:
+        description: "通知类型 all/summer/winter/baoyan"
+        required: false
+        default: "all"
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 签出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 设置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 创建数据目录
+        run: mkdir -p data
+
+      - name: 运行爬虫
+        run: |
+          if [ "${{ github.event.inputs.schools }}" != "" ]; then
+            python run_scraper.py \
+              --schools ${{ github.event.inputs.schools }} \
+              --type ${{ github.event.inputs.type || 'all' }} \
+              --no-excel \
+              --verbose
+          else
+            python run_scraper.py \
+              --type ${{ github.event.inputs.type || 'all' }} \
+              --no-excel \
+              --verbose
+          fi
+        continue-on-error: true
+
+      - name: 导出 Excel
+        run: python run_scraper.py --export-only --output data/latest.xlsx
+        continue-on-error: true
+
+      - name: 提交数据更新
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/results.json data/latest.xlsx 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "🤖 自动更新: $(date '+%Y-%m-%d %H:%M') UTC"
+
+      - name: 推送变更
+        uses: ad-m/github-push-action@master
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref }}

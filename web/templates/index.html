@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchoolCamp - University Camp / Guaranteed Admission Notice Board</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">G</span>
+    <span class="brand-name">SchoolCamp</span>
+    <span class="brand-sub">University Camp &amp; Guaranteed Admission Notice Board</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-outline" id="btnStats">Stats</button>
+    <button class="btn btn-primary" id="btnScrape">Refresh Data</button>
+    <button class="btn btn-success" id="btnExport">Export Excel</button>
+  </div>
+</nav>
+
+<!-- Main container -->
+<div class="container">
+
+  <!-- Filter bar -->
+  <div class="filter-card">
+    <div class="filter-row">
+      <div class="search-box">
+        <span class="search-icon">S</span>
+        <input type="text" id="inputKeyword" placeholder="Search school, title, or keywords..." />
+        <button class="btn btn-sm" id="btnSearch">Search</button>
+        <button class="btn btn-sm btn-outline-dark" id="btnReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="filter-row filter-chips">
+      <!-- Notice type -->
+      <div class="filter-group">
+        <label>Type</label>
+        <div class="chip-group" id="typeChips">
+          <span class="chip active" data-value="all">All</span>
+          <span class="chip chip-summer" data-value="summer">Summer Camp</span>
+          <span class="chip chip-winter" data-value="winter">Winter Camp</span>
+          <span class="chip chip-exempt" data-value="exempt">Guaranteed Admission</span>
+        </div>
+      </div>
+
+      <!-- Tier -->
+      <div class="filter-group">
+        <label>Tier</label>
+        <div class="chip-group">
+          <span class="chip" id="chip985" data-filter="985">985</span>
+          <span class="chip" id="chip211" data-filter="211">211</span>
+        </div>
+      </div>
+
+      <!-- School -->
+      <div class="filter-group">
+        <label>School</label>
+        <select id="selectSchool"><option value="">All Schools</option></select>
+      </div>
+
+      <!-- Sort -->
+      <div class="filter-group">
+        <label>Sort by</label>
+        <select id="selectSort">
+          <option value="publish_date">Published (newest)</option>
+          <option value="deadline">Deadline (soonest)</option>
+          <option value="school_name">School name</option>
+          <option value="crawl_time">Crawled (newest)</option>
+        </select>
+      </div>
+
+      <!-- Date range -->
+      <div class="filter-group">
+        <label>Date range</label>
+        <input type="date" id="dateFrom" class="date-input" />
+        <span class="date-sep">to</span>
+        <input type="date" id="dateTo"   class="date-input" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>Total: <strong id="totalCount">--</strong> notices</span>
+    <span class="status-sep">|</span>
+    <span id="lastUpdate">Last update: --</span>
+    <span class="status-sep">|</span>
+    <span id="scrapeIndicator" class="dot dot-idle"></span>
+    <span id="scrapeText">Idle</span>
+  </div>
+
+  <!-- Notice list -->
+  <div id="noticeList" class="notice-list">
+    <div class="loading-placeholder">
+      <div class="spinner"></div>
+      <p>Loading data...</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Stats modal -->
+<div class="modal-overlay" id="statsModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Data Statistics</h2>
+      <button class="modal-close" id="closeStats">X</button>
+    </div>
+    <div class="modal-body" id="statsBody"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- Scrape modal -->
+<div class="modal-overlay" id="scrapeModal" style="display:none">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <h2>Refresh Data</h2>
+    </div>
+    <div class="modal-body">
+      <div class="progress-wrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="scrapeProgress"></div>
+        </div>
+        <p id="scrapeMsg">Select scope and click Start.</p>
+      </div>
+      <div class="scope-wrap">
+        <label>Scope:</label>
+        <div class="chip-group" id="scrapeChips">
+          <span class="chip active" data-scope="all">All schools</span>
+          <span class="chip" data-scope="985">985 only</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="confirmScrape">Start</button>
+        <button class="btn btn-outline-dark" id="cancelScrape">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
